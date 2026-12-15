@@ -1,4 +1,5 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException   # ← add HTTPException to this existing line
+from typing import Literal                    # ← new line
 from db import get_connection
 from datetime import date            
 from decimal import Decimal          
@@ -46,3 +47,31 @@ def create_request(req: RequestCreate):
 
     request_id, status, created_at = row
     return {"id": request_id, "status": status, "created_at": created_at}
+
+
+class StatusUpdate(BaseModel):
+    status: Literal["paid", "declined"]
+
+@app.patch("/requests/{request_id}")
+def update_status(request_id: int, update: StatusUpdate):
+    with get_connection() as conn:
+        row = conn.execute(
+            """
+            UPDATE requests
+            SET status = %s, resolved_at = now()
+            WHERE id = %s AND status = 'pending'
+            RETURNING id, status, resolved_at
+            """,
+            (update.status, request_id),
+        ).fetchone()
+
+    # TODO 1: if row is None, raise an HTTPException with status_code=404
+    #         and a detail message like "Request not found or already resolved"
+    # TODO 2: unpack row and return a dictionary (same pattern as create_request)
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Request not found or already resolved") 
+    
+    request_id, status, resolved_at = row
+    return {"id": request_id, "status": status, "resolved_at": resolved_at}
+    
