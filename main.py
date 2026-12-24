@@ -27,8 +27,9 @@ class RequestCreate(BaseModel):
 def home():
     return {"message": "hey"}
 
+
 @app.get("/users")
-def list_users():
+def list_users(user: dict = Depends(get_current_user)):
     with get_connection() as conn:
         rows = conn.execute("SELECT id, name, role FROM users").fetchall()
 
