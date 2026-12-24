@@ -1,0 +1,104 @@
+/* Ledger paper: pale green page, ruled lines, a red margin rule. */
+:root {
+  --page: #e3eee4;
+  --sheet: #f8fbf7;
+  --rule: #bcd3c1;
+  --ink: #17352a;
+  --soft: #4c6a5c;
+  --green: #1c6b48;
+  --red: #b3372f;
+  font-family: ui-rounded, 'SF Pro Rounded', 'Nunito', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--page);
+  -webkit-text-size-adjust: 100%;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100dvh; }
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1.25rem calc(3rem + env(safe-area-inset-bottom));
+}
+
+header { display: flex; justify-content: space-between; align-items: center; color: var(--soft); }
+
+.balance { padding: 1.75rem 0 1.5rem; }
+.balance h1 { font-size: 1.1rem; font-weight: 500; }
+.balance p {
+  font-size: clamp(3.2rem, 17vw, 5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+h2 { font-size: 1.1rem; font-weight: 700; margin: 2rem 0 0.6rem; }
+
+ul {
+  list-style: none;
+  padding: 0;
+  background: var(--sheet);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--rule);
+}
+li { padding: 0.85rem 0.9rem 0.85rem 1.15rem; border-left: 2px solid var(--red); }
+li + li { border-top: 1px solid var(--rule); }
+.line { display: flex; justify-content: space-between; gap: 1rem; }
+.line > div:first-child { min-width: 0; overflow-wrap: anywhere; }
+.item { font-weight: 600; }
+.details, .status { font-size: 0.9rem; color: var(--soft); }
+.figure { text-align: right; flex-shrink: 0; }
+.amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+.paid .status { color: var(--green); }
+.declined .status { color: var(--red); }
+.declined .amount { text-decoration: line-through; color: var(--soft); }
+.empty { color: var(--soft); }
+
+button {
+  font: inherit;
+  font-weight: 600;
+  color: var(--ink);
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+button:active { opacity: 0.75; }
+button:disabled { opacity: 0.55; cursor: default; }
+button.primary { background: var(--green); border-color: var(--green); color: #fff; }
+button.wide { width: 100%; }
+button.quiet { border: 0; padding: 0.5rem 0; font-weight: 500; color: var(--soft); text-decoration: underline; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; }
+
+.actions { display: flex; gap: 0.6rem; margin-top: 0.75rem; }
+.confirm { margin-top: 0.75rem; }
+
+form { display: grid; gap: 1rem; }
+label { display: grid; gap: 0.3rem; font-weight: 500; min-width: 0; }
+input {
+  font: inherit; /* 17px also stops iPhones from zooming in on focus */
+  color: inherit;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.9rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--sheet);
+  border: 1.5px solid var(--soft);
+  border-radius: 0.5rem;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.new-request .actions { margin-top: 0; }
+
+.login { padding-top: calc(16dvh + env(safe-area-inset-top)); }
+.login h1 { font-size: 2.2rem; letter-spacing: -0.02em; margin-bottom: 1.5rem; }
+
+.error { color: var(--red); font-weight: 500; margin: 0.75rem 0; }
+form .error { margin: 0; }

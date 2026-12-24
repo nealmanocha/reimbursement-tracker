@@ -1,19 +1,26 @@
-from fastapi import FastAPI, HTTPException, Depends 
-from auth import get_current_user                    
-from typing import Literal                   
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi import FastAPI, HTTPException, Depends
+from auth import get_current_user
+from typing import Literal
 from db import get_connection
-from datetime import date            
-from decimal import Decimal          
-from pydantic import BaseModel      
+from datetime import date
+from decimal import Decimal
+from pydantic import BaseModel
 
 app = FastAPI()
 
-class RequestCreate(BaseModel):     
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+class RequestCreate(BaseModel):
     item: str
     amount: Decimal
     purchase_date: date
     description: str | None = None
-
 
 
 @app.get("/")
@@ -33,7 +40,6 @@ def list_users():
 
 @app.post("/requests")
 def create_request(req: RequestCreate, user: dict = Depends(get_current_user)):
-    # TODO A: replace the hardcoded 2 with the logged-in user's id
     submitted_by = user["id"]
 
     with get_connection() as conn:
@@ -59,7 +65,6 @@ def update_status(request_id: int, update: StatusUpdate, user: dict = Depends(ge
         raise HTTPException(status_code=403, detail="Only approvers can update requests")
 
     with get_connection() as conn:
-        ...   # (your existing code, unchanged)
         row = conn.execute(
             """
             UPDATE requests
@@ -70,16 +75,12 @@ def update_status(request_id: int, update: StatusUpdate, user: dict = Depends(ge
             (update.status, request_id),
         ).fetchone()
 
-    # TODO 1: if row is None, raise an HTTPException with status_code=404
-    #         and a detail message like "Request not found or already resolved"
-    # TODO 2: unpack row and return a dictionary (same pattern as create_request)
-
     if not row:
-        raise HTTPException(status_code=404, detail="Request not found or already resolved") 
-    
+        raise HTTPException(status_code=404, detail="Request not found or already resolved")
+
     request_id, status, resolved_at = row
     return {"id": request_id, "status": status, "resolved_at": resolved_at}
-    
+
 
 @app.get("/requests")
 def list_requests(user: dict = Depends(get_current_user)):
@@ -107,3 +108,7 @@ def list_requests(user: dict = Depends(get_current_user)):
             "submitted_by": submitted_by,
         })
     return result
+
+@app.get("/me")
+def me(user: dict = Depends(get_current_user)):
+    return user

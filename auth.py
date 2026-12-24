@@ -11,7 +11,6 @@ SUPABASE_KEY = os.getenv("SUPABASE_KEY")
 
 
 def get_current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
-    # authorization looks like: "Bearer eyJhbGciOi..."
     token = creds.credentials
 
     # Ask Supabase: "whose token is this?"
@@ -19,9 +18,6 @@ def get_current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
         f"{SUPABASE_URL}/auth/v1/user",
         headers={"apikey": SUPABASE_KEY, "Authorization": f"Bearer {token}"},
     )
-
-    # TODO 1: if response.status_code is not 200, raise an HTTPException
-    #         with status_code=401 and detail="Invalid or expired token"
 
     if response.status_code != 200:
         raise HTTPException(status_code=401, detail="Invalid or expired token")
@@ -33,12 +29,8 @@ def get_current_user(creds: HTTPAuthorizationCredentials = Depends(bearer)):
             "SELECT id, name, role FROM users WHERE email = %s", (email,)
         ).fetchone()
 
-    # TODO 2: if row is None, raise an HTTPException
-    #         with status_code=403 and detail="Not a registered family member"
-    # TODO 3: unpack row and return a dict with keys "id", "name", "role"
-
     if not row:
         raise HTTPException(status_code=403, detail="Not a registered family member")
-    
+
     user_id, name, role = row
     return({"id": user_id, "name": name, "role": role})
