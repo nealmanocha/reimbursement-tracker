@@ -87,18 +87,30 @@ def list_requests(user: dict = Depends(get_current_user)):
     with get_connection() as conn:
         if user["role"] == "approver":
             rows = conn.execute(
-                "SELECT id, item, amount, purchase_date, status, submitted_by "
-                "FROM requests ORDER BY created_at DESC"
+                """
+                SELECT r.id, r.item, r.amount, r.purchase_date, r.description,
+                       r.status, r.submitted_by, u.name
+                FROM requests r
+                JOIN users u ON r.submitted_by = u.id
+                ORDER BY r.created_at DESC
+                """
             ).fetchall()
         else:
             rows = conn.execute(
-                "SELECT id, item, amount, purchase_date, status, submitted_by "
-                "FROM requests WHERE submitted_by = %s ORDER BY created_at DESC",
+                """
+                SELECT r.id, r.item, r.amount, r.purchase_date, r.description,
+                       r.status, r.submitted_by, u.name
+                FROM requests r
+                JOIN users u ON r.submitted_by = u.id
+                WHERE r.submitted_by = %s
+                ORDER BY r.created_at DESC
+                """,
                 (user["id"],),
             ).fetchall()
 
     result = []
-    for request_id, item, amount, purchase_date, status, submitted_by in rows:
+    
+    for request_id, item, amount, purchase_date, description, status, submitted_by, name in rows:
         result.append({
             "id": request_id,
             "item": item,
@@ -106,7 +118,11 @@ def list_requests(user: dict = Depends(get_current_user)):
             "purchase_date": purchase_date,
             "status": status,
             "submitted_by": submitted_by,
+            "description": description,
+            "submitted_by_name": name,
         })
+
+
     return result
 
 @app.get("/me")
