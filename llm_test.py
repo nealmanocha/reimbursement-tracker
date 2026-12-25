@@ -1,39 +1,18 @@
-from datetime import date
-from decimal import Decimal
-from pydantic import BaseModel
+import mimetypes
+import os
 
-from dotenv import load_dotenv
-from google import genai
+from extract import extract_receipt
 
-load_dotenv()
-client = genai.Client(http_options={"timeout": 30000})  # give up after 30 seconds
+for name in os.listdir("receipts"):
+    if name.startswith("."):
+        continue
 
-class Receipt(BaseModel):
-    merchant: str | None
-    purchase_date: date | None
-    total: Decimal | None
-    
-prompt = """
-You are reading a store receipt. Find these three things:
+    path = os.path.join("receipts", name)
 
-- merchant: the store's name
-- purchase_date: the purchase date, written as YYYY-MM-DD
-- total: the final amount paid, including tax, as a number with no dollar sign
+    with open(path, "rb") as f:
+        image_bytes = f.read()
 
-If something isn't on the receipt, write null. Do not guess.
+    mime_type = mimetypes.guess_type(path)[0]
 
-Receipt:
-KROGER 12/20/2026 MILK 3.49 BREAD 2.99 TAX 0.45 TOTAL 6.93
-"""
-
-response = client.models.generate_content(
-    model="gemini-3.5-flash-lite",
-    contents=prompt,
-    config={
-        "response_mime_type": "application/json",
-        "response_schema": Receipt,
-    },
-)
-receipt = response.parsed
-print(receipt)
-print(receipt.total + 1)
+    result = extract_receipt(image_bytes, mime_type)
+    print(name, result)
