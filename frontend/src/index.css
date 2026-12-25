@@ -95,6 +95,20 @@ input {
   appearance: none;
 }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+/* The real file input is hidden on top of a label that looks like a button. */
+.scan {
+  position: relative;
+  place-content: center;
+  min-height: 2.75rem;
+  font-weight: 600;
+  border: 1.5px dashed var(--green);
+  border-radius: 0.5rem;
+  color: var(--green);
+}
+.scan input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.scan:focus-within { outline: 3px solid var(--green); outline-offset: 2px; }
+.scan.busy { opacity: 0.6; }
+
 .new-request .actions { margin-top: 0; }
 
 .login { padding-top: calc(16dvh + env(safe-area-inset-top)); }

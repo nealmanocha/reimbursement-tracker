@@ -8,16 +8,16 @@ async function call(method, path, body) {
   const { data } = await supabase.auth.getSession()
   const token = data.session?.access_token
 
+  const headers = { Authorization: `Bearer ${token}` }
+  const isUpload = body instanceof FormData // a photo, not JSON
+  if (body && !isUpload) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(body)
+  }
+
   let response
   try {
-    response = await fetch(API_URL + path, {
-      method,
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-      },
-      body: body ? JSON.stringify(body) : undefined,
-    })
+    response = await fetch(API_URL + path, { method, headers, body })
   } catch {
     // No response at all: the server is off, or CORS blocked the call.
     throw new Error("Can't reach the server. Check that the backend is running, then try again.")
@@ -36,3 +36,9 @@ export const getMe = () => call('GET', '/me')
 export const getRequests = () => call('GET', '/requests')
 export const createRequest = (request) => call('POST', '/requests', request)
 export const updateStatus = (id, status) => call('PATCH', `/requests/${id}`, { status })
+
+export function extractReceipt(file) {
+  const upload = new FormData()
+  upload.append('photo', file) // "photo" matches the parameter name in main.py
+  return call('POST', '/receipts/extract', upload)
+}

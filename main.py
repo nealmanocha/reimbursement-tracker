@@ -1,5 +1,6 @@
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, UploadFile
+from extract import extract_receipt
 from auth import get_current_user
 from typing import Literal
 from db import get_connection
@@ -129,3 +130,15 @@ def list_requests(user: dict = Depends(get_current_user)):
 @app.get("/me")
 def me(user: dict = Depends(get_current_user)):
     return user
+
+@app.post("/receipts/extract")
+def extract(photo: UploadFile, user: dict = Depends(get_current_user)):
+    if not photo.content_type.startswith("image/"):
+        raise HTTPException(status_code=400, detail="Only image files are allowed")
+    image_bytes = photo.file.read()
+
+    try:
+        return extract_receipt(image_bytes, photo.content_type)
+    except Exception as error:
+        print("Gemini failed:", error)
+        raise HTTPException(status_code=502, detail="Failed to extract receipt. Please fill the form in by hand.")
