@@ -12,7 +12,7 @@ client = genai.Client(http_options={"timeout": 30000})  # milliseconds
 PROMPT = """
 You are reading a store receipt. Find these three things:
 
-- merchant: the store's name
+- merchant: the business that sold the items, usually printed large at the top near the address or phone number. Never use a slogan, a thank-you message or an item name.
 - purchase_date: the purchase date, written as YYYY-MM-DD
 - total: the final amount paid, including tax, as a number with no dollar sign
 
